@@ -16,7 +16,9 @@ export interface InsuredPersonWith7140001 extends InsuredPerson {
  * 7100001.xml (資格取得確認および標準報酬決定通知書) から被保険者名を抽出
  */
 export function extractInsuredPersonsFrom7100001(
-  xmlContent: string
+  xmlContent: string,
+  // 新様式 7100002 も同じ構造。個別XMLのルート要素は XSL のテンプレートに合わせて元の番号にする
+  noticeId: "7100001" | "7100002" = "7100001"
 ): InsuredPerson[] {
   const persons: InsuredPerson[] = [];
 
@@ -37,11 +39,11 @@ export function extractInsuredPersonsFrom7100001(
 
       // 個別のXMLを構築（ルート要素 + この被保険者のみ）
       const individualXml = `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="7100001.xsl"?>
-<N7100001>
+<?xml-stylesheet type="text/xsl" href="${noticeId}.xsl"?>
+<N${noticeId}>
 ${personBlock}
 <非表示項目>非表示項目</非表示項目>
-</N7100001>`;
+</N${noticeId}>`;
 
       persons.push({
         name,
