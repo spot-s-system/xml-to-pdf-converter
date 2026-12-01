@@ -636,14 +636,14 @@ export default function Home() {
                 </summary>
                 <ul className="space-y-1 px-3 pb-3 pt-1 ml-2">
                   <li><span className="text-green-700 dark:text-green-400 font-semibold">変換（XML→PDF, 個人毎）</span></li>
-                  <li className="ml-4">対象XML (通常): 7100001.xml（あるいは DataRoot 形式でフォルダ名 <code>[社保]資格取得</code> を含む）</li>
+                  <li className="ml-4">対象XML (通常): 7100001.xml / 7100002.xml（2026年10月からの新様式。中身は同じ）（あるいは DataRoot 形式でフォルダ名 <code>[社保]資格取得</code> を含む）</li>
                   <li className="ml-4">出力: {'{名前}様_健康保険・厚生年金保険資格取得確認および標準報酬決定通知書.pdf'}</li>
                   <li className="ml-4 pt-1">対象XML (70歳以上): 7180001.xml</li>
                   <li className="ml-4">出力: {'{名前}様_厚生年金保険70歳以上被用者該当および標準報酬月額相当額のお知らせ.pdf'}</li>
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">被保険者名はXML（{'<TITLE>'}/被保険者ブロックの &lt;被保険者漢字氏名&gt; または &lt;被用者漢字氏名&gt;）から取得。取れない場合はフォルダ名 <code>{'…_{被保険者名}_[社保]資格取得_…'}</code> から補完。</li>
                   <li className="pt-2"><span className="text-green-700 dark:text-green-400 font-semibold">✓ 既存PDFのページ分割＋リネーム</span></li>
-                  <li className="ml-4">対象: 同梱の <code>7100001.pdf</code> / <code>7180001.pdf</code>（被保険者ごとにページが分かれている公文書PDF）</li>
-                  <li className="ml-4">出力 (7100001): {'{被保険者名}様_健康保険・厚生年金保険資格取得確認および標準報酬決定通知書.pdf'}</li>
+                  <li className="ml-4">対象: 同梱の <code>7100001.pdf</code> / <code>7100002.pdf</code> / <code>7180001.pdf</code>（被保険者ごとにページが分かれている公文書PDF）</li>
+                  <li className="ml-4">出力 (7100001 / 7100002): {'{被保険者名}様_健康保険・厚生年金保険資格取得確認および標準報酬決定通知書.pdf'}</li>
                   <li className="ml-4">出力 (7180001): {'{被保険者名}様_厚生年金保険70歳以上被用者該当および標準報酬月額相当額のお知らせ.pdf'}</li>
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">PDFを1ページずつスキャンし、「被保険者氏名」欄から名前を読み取って個別PDFに分割。各分割PDFには通知書末尾の付記/不服申立て案内ページを同梱します。名前が読み取れない場合はその元PDFをそのまま残置します。</li>
                 </ul>
@@ -674,11 +674,11 @@ export default function Home() {
                 </summary>
                 <ul className="space-y-1 px-3 pb-3 pt-1 ml-2">
                   <li><span className="text-green-700 dark:text-green-400 font-semibold">変換（XML→PDF, 個人毎）</span></li>
-                  <li className="ml-4">対象XML: 7120002.xml（あるいは DataRoot 形式でフォルダ名 <code>[社保]資格喪失</code> を含む）</li>
+                  <li className="ml-4">対象XML: 7120002.xml / 7120003.xml（2026年10月からの新様式。中身は同じ）（あるいは DataRoot 形式でフォルダ名 <code>[社保]資格喪失</code> を含む）</li>
                   <li className="ml-4">出力: {'{名前}様_健康保険・厚生年金保険資格喪失確認通知書.pdf'}</li>
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">被保険者名がXMLから取れない場合はフォルダ名 <code>{'…_{被保険者名}_[社保]資格喪失_…'}</code> から補完。</li>
                   <li className="pt-2"><span className="text-green-700 dark:text-green-400 font-semibold">✓ 既存PDFのページ分割＋リネーム</span></li>
-                  <li className="ml-4">対象: 同梱の <code>7120002.pdf</code></li>
+                  <li className="ml-4">対象: 同梱の <code>7120002.pdf</code> / <code>7120003.pdf</code></li>
                   <li className="ml-4">出力: {'{被保険者名}様_健康保険・厚生年金保険資格喪失確認通知書.pdf'}</li>
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">PDFを1ページずつスキャンし、「被保険者氏名」欄から名前を読み取って個別PDFに分割。各分割PDFには通知書末尾の付記/不服申立て案内ページを同梱します。名前が読み取れない場合は元PDFをそのまま残置します。</li>
                 </ul>
@@ -697,6 +697,8 @@ export default function Home() {
                   <li className="ml-4">出力 (7210001): 令和{'{n}'}年{'{m}'}月改定_{'{名前}'}様_厚生年金保険70歳以上被用者標準報酬月額相当額改定のお知らせ.pdf</li>
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">例: 令和7年9月改定_山田太郎様_…改定通知書.pdf（複数名いる場合も被保険者ごとに1ファイルずつ生成）</li>
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">改定年月はXMLから抽出。取れなかった場合は日付プレフィックス無しで出力。</li>
+                  <li className="ml-4 pt-1">対象XML (不該当のとき): 7160001.xml（標準報酬月額改定不該当通知書・1人1ファイル）</li>
+                  <li className="ml-4">出力 (7160001): {'{被保険者名}様_健康保険・厚生年金保険被保険者標準報酬月額改定不該当通知書.pdf'}（日付プレフィックス無し）</li>
                   <li className="pt-2"><span className="text-green-700 dark:text-green-400 font-semibold">✓ 既存PDFのページ分割＋リネーム</span></li>
                   <li className="ml-4">対象: 同梱の <code>7140001.pdf</code> / <code>7210001.pdf</code></li>
                   <li className="ml-4">出力 (7140001): {'{被保険者名}様_健康保険・厚生年金保険被保険者標準報酬改定通知書.pdf'}</li>
@@ -782,6 +784,21 @@ export default function Home() {
                 </ul>
               </details>
 
+              {/* === [社保]事業所の変更・取消（会社単位） === */}
+              <details className="group rounded border border-blue-200/60 dark:border-blue-800/60 bg-white/40 dark:bg-blue-900/20">
+                <summary className="cursor-pointer select-none px-3 py-2 font-semibold list-none flex items-center gap-2 hover:bg-blue-100/60 dark:hover:bg-blue-900/40 rounded">
+                  <span className="inline-block transition-transform group-open:rotate-90">▶</span>
+                  [社保]事業所の所在地・名称変更 / 任意適用取消
+                </summary>
+                <ul className="space-y-1 px-3 pb-3 pt-1 ml-2">
+                  <li><span className="text-green-700 dark:text-green-400 font-semibold">変換（XML→PDF, 会社単位）</span></li>
+                  <li className="ml-4">対象XML: 7017001.xml → 適用事業所所在地名称変更通知書（管轄内）.pdf</li>
+                  <li className="ml-4">対象XML: 7018001.xml → 適用事業所所在地名称変更通知書（管轄外）.pdf</li>
+                  <li className="ml-4">対象XML: 7016001.xml → 任意適用事業所認可取消通知書.pdf</li>
+                  <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">会社単位の通知のため被保険者名は付与しません。既存PDFのページ分割は行いません。</li>
+                </ul>
+              </details>
+
               {/* === [社保]産前産後休業 === */}
               <details className="group rounded border border-blue-200/60 dark:border-blue-800/60 bg-white/40 dark:bg-blue-900/20">
                 <summary className="cursor-pointer select-none px-3 py-2 font-semibold list-none flex items-center gap-2 hover:bg-blue-100/60 dark:hover:bg-blue-900/40 rounded">
@@ -790,9 +807,9 @@ export default function Home() {
                 </summary>
                 <ul className="space-y-1 px-3 pb-3 pt-1 ml-2">
                   <li><span className="text-green-700 dark:text-green-400 font-semibold">変換（XML→PDF, 個人毎）</span></li>
-                  <li className="ml-4">対象: フォルダ名に <code>[社保]産前産後休業等申出書</code> を含む（XMLがあれば変換）</li>
+                  <li className="ml-4">対象XML: 7021001.xml（あるいはフォルダ名に <code>[社保]産前産後休業等申出書</code> を含む）</li>
                   <li className="ml-4">出力: {'{被保険者名}様_健康保険・厚生年金保険産前産後休業取得者確認通知書.pdf'}</li>
-                  <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">被保険者名がXMLから取れない場合はフォルダ名から補完。</li>
+                  <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">被保険者名はXMLの <code>{'<被保険者の氏名_漢字>'}</code> から取得。取れない場合はフォルダ名から補完。</li>
                   <li className="pt-2"><span className="text-green-700 dark:text-green-400 font-semibold">✓ 既存PDFのリネーム（公文書フォルダ）</span></li>
                   <li className="ml-4">対象: <code>_公文書_</code> を含むフォルダ内の既存PDF全て</li>
                   <li className="ml-4">出力: {'{被保険者名}様_健康保険・厚生年金保険産前産後休業取得者確認通知書.pdf'} に統一</li>
@@ -877,6 +894,8 @@ export default function Home() {
                   <li className="ml-4">• 数字で始まる既存PDFを {'{被保険者名}様_{元の通知書名}.pdf'} にリネーム</li>
 
                   <li className="font-semibold pt-3">共通動作</li>
+                  <li className="ml-4">• 一覧に無い番号の社保通知書（様式改正で番号が変わった場合など）は、同梱XSLに書かれた正式な帳票名で命名します（「通知書」にはなりません）。被保険者ごとの分割はせず1ファイルにします</li>
+                  <li className="ml-4">• 届出控は送付状（鏡）の本文で判定し「届出控.pdf」にします。判定はフォルダ単位なので、公文書と届出控は別フォルダに入れてください（spot-s-admin の「リネームアプリで変換」は自動で分けて渡します）</li>
                   <li className="ml-4">• ネストされたZIPにも対応</li>
                   <li className="ml-4">• 旧バージョン出力PDF（元号略号始まりの日付プレフィックス）は自動除外（重複防止）</li>
                   <li className="ml-4">• OSのパス長切り詰めで手続き種別が「・・・」で途切れたフォルダ名にも対応</li>
