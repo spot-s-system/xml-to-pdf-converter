@@ -13,6 +13,7 @@ describe('extractNoticeTitle — N7xxxxxx ルートタグからの通知書名�
     ['N7012001', '（社会保険）適用通知書'],
     ['N7027001', '厚生年金保険養育期間標準報酬月額特例申出受理通知書'],
     ['N7100001', '健康保険・厚生年金保険資格取得確認および標準報酬決定通知書'],
+    ['N7100002', '健康保険・厚生年金保険資格取得確認および標準報酬決定通知書'],
     ['N7120002', '健康保険・厚生年金保険資格喪失確認通知書'],
     ['N7130001', '健康保険・厚生年金保険被保険者標準報酬決定通知書'],
     ['N7140001', '健康保険・厚生年金保険被保険者標準報酬改定通知書'],
@@ -32,6 +33,21 @@ describe('extractNoticeTitle — N7xxxxxx ルートタグからの通知書名�
 
   it('削除済みの 7160001 は未登録なのでデフォルトの「通知書」にフォールバック', () => {
     expect(extractNoticeTitle(wrapN('N7160001'))).toBe('通知書');
+  });
+
+  it('未登録の番号でも、同梱 XSL の <title> があればその帳票名を使う（様式改正で番号が変わった場合）', () => {
+    const xsl =
+      '<xsl:stylesheet><xsl:template match="/"><html><head><title>健康保険・厚生年金保険 新様式通知書</title></head></html></xsl:template></xsl:stylesheet>';
+    expect(extractNoticeTitle(wrapN('N7999999'), undefined, xsl)).toBe(
+      '健康保険・厚生年金保険新様式通知書'
+    );
+  });
+
+  it('登録済みの番号は XSL の <title> より表の名前を優先する', () => {
+    const xsl = '<html><head><title>別の名前</title></head></html>';
+    expect(extractNoticeTitle(wrapN('N7100001'), undefined, xsl)).toBe(
+      '健康保険・厚生年金保険資格取得確認および標準報酬決定通知書'
+    );
   });
 });
 

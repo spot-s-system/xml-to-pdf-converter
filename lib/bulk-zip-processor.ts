@@ -816,7 +816,8 @@ export async function processFolderDocuments(
       const rawNamingInfo = extractNamingInfo(
         xmlContent,
         procedureInfo.type,
-        kagazmiXmlContent
+        kagazmiXmlContent,
+        xslContent
       );
       const namingInfo = applyShahoFolderNameFallbacks(
         rawNamingInfo,
