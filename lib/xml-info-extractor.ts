@@ -55,11 +55,24 @@ function convertEraCode(code: string): string {
 }
 
 /**
+ * XSL の <title> から帳票名を取り出す（ファイル名に使えない文字・空白は除く）。
+ * 社保通知書の XSL は <title>健康保険・厚生年金保険…通知書</title> のように公式名を持つ。
+ */
+export function extractXslTitle(xslContent?: string): string | null {
+  if (!xslContent) return null;
+  const match = xslContent.match(/<title>([^<]+)<\/title>/i);
+  if (!match) return null;
+  const title = match[1].replace(/[\s　]+/g, '').replace(/[\\/:*?"<>|]/g, '');
+  return title.length > 0 ? title : null;
+}
+
+/**
  * XMLから通知書名を抽出
  */
 export function extractNoticeTitle(
   xmlContent: string,
-  kagazmiXmlContent?: string
+  kagazmiXmlContent?: string,
+  xslContent?: string
 ): string {
   // N{7桁ID}形式のルートタグから N を剥がして通知書名を決定
   // 大半は N7xxxxx だが、育児休業終了時月額変更の改定通知は N2050001。
@@ -70,6 +83,10 @@ export function extractNoticeTitle(
     if (SHAHO_NOTICE_TITLES[noticeId]) {
       return SHAHO_NOTICE_TITLES[noticeId];
     }
+    // 表に無い番号（様式改正で番号が変わった等。例: 7100001→7100002）は、
+    // 同梱の XSL の <title>（公式の帳票名）から名前を取る。取れなければ下の既定値「通知書」へ。
+    const xslTitle = extractXslTitle(xslContent);
+    if (xslTitle) return xslTitle;
   }
 
   // DOC形式の<TITLE>から抽出（kagamiの場合は<TITLE>を優先）
@@ -133,7 +150,9 @@ export function extractFromSocialInsurance(
       };
       let name =
         pickName(/<被用者漢字氏名>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/被用者漢字氏名>/) ||
-        pickName(/<被保険者の?(?:漢字)?氏名>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/被保険者の?(?:漢字)?氏名>/);
+        pickName(/<被保険者の?(?:漢字)?氏名>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/被保険者の?(?:漢字)?氏名>/) ||
+        // N7021001（産前産後休業取得者確認通知書）は <被保険者の氏名_漢字>
+        pickName(/<被保険者の氏名_漢字>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/被保険者の氏名_漢字>/);
       if (!name) {
         name =
           pickName(/<被用者カナ氏名>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/被用者カナ氏名>/) ||
@@ -351,7 +370,8 @@ export function extractFromEmploymentInsurance(
 export function extractNamingInfo(
   xmlContent: string,
   procedureType: ProcedureType,
-  kagazmiXmlContent?: string
+  kagazmiXmlContent?: string,
+  xslContent?: string
 ): NamingInfo {
   let info: Partial<NamingInfo> = {
     insurerCount: 0,
@@ -372,7 +392,7 @@ export function extractNamingInfo(
   }
 
   // 通知書名を抽出
-  const noticeTitle = extractNoticeTitle(xmlContent, kagazmiXmlContent);
+  const noticeTitle = extractNoticeTitle(xmlContent, kagazmiXmlContent, xslContent);
 
   return {
     firstInsurerName: info.firstInsurerName || '',

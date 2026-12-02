@@ -67,7 +67,7 @@ export async function convertZipToPdfZip(
   // 表紙（kagami）の処理
   // 到達番号のXMLファイルを検出（通知書以外のXML）
   const kagamiXml = Object.keys(files).find(
-    (f) => !f.includes("7100001") && !f.includes("7130001") && !f.includes("7140001") && !f.includes("7150001") && !f.includes("7200001") && !f.includes("7210001") && !f.includes("henrei") && f.endsWith(".xml")
+    (f) => !f.includes("7100001") && !f.includes("7100002") && !f.includes("7130001") && !f.includes("7140001") && !f.includes("7150001") && !f.includes("7200001") && !f.includes("7210001") && !f.includes("henrei") && f.endsWith(".xml")
   );
 
   const kagamiXsl = Object.keys(files).find(
@@ -103,14 +103,20 @@ export async function convertZipToPdfZip(
     }
   }
 
-  // 7100001.xml (資格取得確認および標準報酬決定通知書) の処理
-  const xml7100001 = Object.keys(files).find((f) => /7100001\.xml$/i.test(f));
-  const xsl7100001 = Object.keys(files).find((f) => /7100001\.xsl$/i.test(f));
+  // 7100001.xml (資格取得確認および標準報酬決定通知書) の処理。新様式 7100002 も同じ構造なので同じ処理に乗せる
+  const xml7100001 = Object.keys(files).find((f) => /710000[12]\.xml$/i.test(f));
+  const noticeId7100 = xml7100001?.match(/(710000[12])\.xml$/i)?.[1] as
+    | "7100001"
+    | "7100002"
+    | undefined;
+  const xsl7100001 = noticeId7100
+    ? Object.keys(files).find((f) => new RegExp(`${noticeId7100}\\.xsl$`, "i").test(f))
+    : undefined;
 
-  if (xml7100001 && xsl7100001) {
+  if (xml7100001 && xsl7100001 && noticeId7100) {
     const xmlContent = files[xml7100001] as string;
     const xslContent = files[xsl7100001] as string;
-    const persons = extractInsuredPersonsFrom7100001(xmlContent);
+    const persons = extractInsuredPersonsFrom7100001(xmlContent, noticeId7100);
 
     if (persons.length > 0) {
       // 各被保険者ごとに個別のPDFを生成
@@ -125,7 +131,7 @@ export async function convertZipToPdfZip(
           const pdfBuffer = await generatePdfFromHtml(wrappedHtml);
 
           // ファイル名: {名前}様_{通知書名}.pdf
-          const filename = generatePdfFilename([person.name], "7100001");
+          const filename = generatePdfFilename([person.name], noticeId7100);
           pdfFiles.push({ filename, buffer: pdfBuffer });
           log(`✅ Generated: ${filename}`);
         } catch (error) {
