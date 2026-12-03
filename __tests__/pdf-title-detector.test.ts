@@ -1,8 +1,66 @@
 import { describe, it, expect } from 'vitest';
 import {
   detectFixedNameFromPdfText,
+  extractKoyouInsuredNameFromPdfText,
+  getArrivalNumberPrefixedPdfTitle,
   isArrivalNumberPdfFileName,
 } from '../lib/pdf-title-detector';
+
+describe('getArrivalNumberPrefixedPdfTitle', () => {
+  it('{到達番号}-{連番}_{帳票名}.pdf から帳票名を返す', () => {
+    expect(
+      getArrivalNumberPrefixedPdfTitle(
+        '202611182013471913-0001_雇用保険被保険者証、資格取得等確認通知書(被保険者用).pdf'
+      )
+    ).toBe('雇用保険被保険者証、資格取得等確認通知書(被保険者用).pdf');
+    expect(getArrivalNumberPrefixedPdfTitle('202611182013471913_通知書.pdf')).toBe('通知書.pdf');
+  });
+
+  it('OS形式（10桁）・到達番号だけ・お知らせPDFは対象外', () => {
+    expect(getArrivalNumberPrefixedPdfTitle('2501793096_雇用保険被保険者資格取得等確認通知書.pdf')).toBeNull();
+    expect(getArrivalNumberPrefixedPdfTitle('202611131552311521.pdf')).toBeNull();
+    expect(getArrivalNumberPrefixedPdfTitle('厚労省からのお知らせ（20210501）.pdf')).toBeNull();
+  });
+});
+
+describe('extractKoyouInsuredNameFromPdfText', () => {
+  // 実物（pdfjs 抽出）の並びを写したもの。氏名・番号は架空
+  it('資格取得等確認通知書（被保険者用）: 生年月日の後ろの半角カナ氏名を取る', () => {
+    const text =
+      '（被保険者通知用）  被保険者番号   資格取得年月日 被保険者氏名 事業所名略称 様式第7号  ' +
+      '雇用保険被保険者証  雇用保険被保険者資格取得等確認通知書  品川   公共職業安定所長 ' +
+      '0000-000000-0   R081022   R081016   1   0000-000000-0  生年月日 (元号－年月日) 2 大正   3 昭和 4 平成   5 令和  ' +
+      '3   490321 ﾔﾏﾀﾞ   ﾊﾅｺ   3   490321 ﾔﾏﾀﾞ   ﾊﾅｺ 株式会社   見本';
+    expect(extractKoyouInsuredNameFromPdfText(text)).toBe('ﾔﾏﾀﾞ ﾊﾅｺ');
+  });
+
+  it('資格喪失確認通知書: 長音が半角ハイフンでも取り、長音記号ｰにそろえる', () => {
+    const text =
+      '雇用保険被保険者資格喪失確認通知書（事業主通知用） 被保険者氏名 性別 1 離職以外の理由 ' +
+      'ﾙ- ｽﾐｽ 1 3 620521 2 0000-000000-0 0 株式会社 見本 59';
+    expect(extractKoyouInsuredNameFromPdfText(text)).toBe('ﾙｰ ｽﾐｽ');
+  });
+
+  it('育児休業給付金支給決定通知書: 被保険者番号の後ろの氏名を取る', () => {
+    const text =
+      '交付 令和 年 月 日 氏 名 休 業 開 始 年 月 日 育児休業給付金支給決定通知書（被保険者通知用） ' +
+      '0000-000000-0 ｽｽﾞｷ ﾐｸ 女 4-050203 5-080808 081125';
+    expect(extractKoyouInsuredNameFromPdfText(text)).toBe('ｽｽﾞｷ ﾐｸ');
+  });
+
+  it('1文字ずつ空いた事業所名カナは氏名にしない（事業主控は null）', () => {
+    const text =
+      '雇用保険 事業主控 5.事業所の名称 適 用 事 業 所 設 置 届 ｶ ﾌ ﾞ ｼ ｷ ｶ ﾞ ｲ ｼ ﾔ ﾐ ﾎ ﾝ';
+    expect(extractKoyouInsuredNameFromPdfText(text)).toBeNull();
+  });
+
+  it('氏名が無い・候補が2種類以上なら null（リネームしない）', () => {
+    expect(extractKoyouInsuredNameFromPdfText('被保険者氏名 フリガナ（カタカナ） ****')).toBeNull();
+    expect(extractKoyouInsuredNameFromPdfText('19.区分－氏名（ｶﾅ） 区分')).toBeNull();
+    expect(extractKoyouInsuredNameFromPdfText('ﾔﾏﾀﾞ ﾊﾅｺ 1 ｻﾄｳ ｼﾞﾛｳ')).toBeNull();
+    expect(extractKoyouInsuredNameFromPdfText('')).toBeNull();
+  });
+});
 
 describe('isArrivalNumberPdfFileName', () => {
   it('18桁の到達番号.pdf だけを対象にする', () => {
