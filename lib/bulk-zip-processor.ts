@@ -14,7 +14,12 @@ import { generateSafePdfFileName, generateIndividualPdfFileName } from './pdf-na
 import { applyXsltTransformation } from './xslt-processor';
 import { generatePdfFromHtml } from './pdf-generator';
 import { optimizeXslForPdf } from './xsl-adjuster';
-import { detectFixedNameFromPdf, isArrivalNumberPdfFileName } from './pdf-title-detector';
+import {
+  detectFixedNameFromPdf,
+  detectKoyouInsuredNameFromPdf,
+  getArrivalNumberPrefixedPdfTitle,
+  isArrivalNumberPdfFileName,
+} from './pdf-title-detector';
 import {
   isShahoKoubunshoPdfFileName,
   splitShahoKoubunshoPdf,
@@ -1256,6 +1261,18 @@ export async function processOtherFile(
     const detected = await detectFixedNameFromPdf(await fs.readFile(sourcePath));
     if (detected) {
       return [{ name: detected, splitFromOriginal: fileName }];
+    }
+  }
+
+  // ポータル（spot-s-admin）から渡された雇保の公文書は、フォルダ名が到達番号だけで
+  // 被保険者名が無いため上のルール4でリネームされない。PDF 本文の半角カナ氏名から
+  // `{被保険者名}様_{元の通知書名}.pdf` にする（氏名が決められなければ元の名前のまま）
+  const arrivalPrefixedTitle =
+    targetFileName === fileName ? getArrivalNumberPrefixedPdfTitle(fileName) : null;
+  if (arrivalPrefixedTitle) {
+    const insuredName = await detectKoyouInsuredNameFromPdf(await fs.readFile(sourcePath));
+    if (insuredName) {
+      return [{ name: `${insuredName}様_${arrivalPrefixedTitle}`, splitFromOriginal: fileName }];
     }
   }
 

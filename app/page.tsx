@@ -853,6 +853,7 @@ export default function Home() {
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">例: <code>2501793096_雇用保険被保険者資格取得等確認通知書.pdf</code> / ハイフン区切りの連番 <code>202602021152166333-0001_…</code> も対応</li>
                   <li className="ml-4">出力: {'{被保険者名}様_{元の通知書名}.pdf'}</li>
                   <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">被保険者名はフォルダ名から自動抽出（4フィールド/5フィールド構造の双方に対応、内部スペース保持）。</li>
+                  <li className="ml-4 text-xs text-gray-600 dark:text-gray-400">spot-s-admin の「リネームアプリで変換」から渡された公文書（フォルダ名が到達番号だけ・ファイル名が <code>{'{到達番号}-0001_…'}</code>）は、通知書PDFの本文から被保険者名を読みます。ハローワークの通知書には漢字氏名が無いため、名前は半角カナ（例: <code>ﾔﾏﾀﾞ ﾊﾅｺ様_…</code>）になります。名前を決められないPDF（事業主控など）は元の名前のままです。</li>
                 </ul>
               </details>
 
